@@ -94,6 +94,12 @@ main(int argc, char *argv[])
                 buffs[i] = buf;
         }
 
+        // Fewer than 4 vects must be rejected
+        if (pq_check(3, TEST_LEN, buffs) == 0) {
+                printf("fail: pq_check accepted 3 vects\n");
+                return 1;
+        }
+
         // Test of all zeros
         for (i = 0; i < TEST_SOURCES + 2; i++)
                 memset(buffs[i], 0, TEST_LEN);

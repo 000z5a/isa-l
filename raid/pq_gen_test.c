@@ -87,6 +87,28 @@ main(int argc, char *argv[])
                 buffs[i] = buf;
         }
 
+        // Fewer than 4 vects must be rejected
+        if (pq_gen(3, TEST_LEN, buffs) == 0) {
+                printf("fail: pq_gen accepted 3 vects\n");
+                fail = 1;
+                goto exit;
+        }
+
+        // A len that is not a multiple of 16 must not write past len
+        for (k = 1; k < 16; k++) {
+                memset(buffs[4], 0x55, TEST_LEN);
+                memset(buffs[5], 0x55, TEST_LEN);
+                pq_gen(6, k, buffs);
+                for (i = k; i < TEST_LEN; i++) {
+                        if (((unsigned char *) buffs[4])[i] != 0x55 ||
+                            ((unsigned char *) buffs[5])[i] != 0x55) {
+                                printf("fail: pq_gen wrote past len %d\n", k);
+                                fail = 1;
+                                goto exit;
+                        }
+                }
+        }
+
         // Test of all zeros
         for (i = 0; i < TEST_SOURCES + 2; i++)
                 memset(buffs[i], 0, TEST_LEN);

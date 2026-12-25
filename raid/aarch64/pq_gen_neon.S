@@ -89,6 +89,10 @@ v_0x80		.req	v29
  */
 
 cdecl(pq_gen_neon):
+	cmp	w_vects, #3
+	ble	.Lerror
+	tst	w_len, #15
+	bne	.Lerror
 	sub	x_src_ptr_end, x_src, #8
 
 	sub	w_vects, w_vects, #3
@@ -283,4 +287,8 @@ cdecl(pq_gen_neon):
 
 .Lloop16_end:
 	mov	w_ret, #0
+	ret
+
+.Lerror:
+	mov	w_ret, #1
 	ret
